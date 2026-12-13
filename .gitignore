@@ -1,0 +1,21 @@
+# your TMDB key lives here, never commit it
+config.json
+
+# the database and the cache are created when the app runs on your computer
+data/
+
+# compiled program
+watchlog
+watchlog.exe
+
+# Vercel
+.vercel/
+.env
+.env.*
+
+# editors and systems
+.idea/
+.vscode/
+*.log
+.DS_Store
+Thumbs.db
