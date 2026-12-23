@@ -57,7 +57,7 @@ func (c *Ctx) export() error {
 		}
 		w.Flush()
 		c.W.Header().Set("Content-Type", "text/csv; charset=utf-8")
-		c.W.Header().Set("Content-Disposition", `attachment; filename="watchlog-`+stamp+`.csv"`)
+		c.W.Header().Set("Content-Disposition", `attachment; filename="relog-`+stamp+`.csv"`)
 		_, err := c.W.Write(buf.Bytes())
 		return err
 	case "json", "":
@@ -67,12 +67,12 @@ func (c *Ctx) export() error {
 		if entries == nil {
 			entries = []Entry{}
 		}
-		data, err := json.MarshalIndent(exportFile{App: "watchlog", Version: 1, Exported: time.Now().UTC().Format(time.RFC3339), Entries: entries}, "", "  ")
+		data, err := json.MarshalIndent(exportFile{App: "relog", Version: 1, Exported: time.Now().UTC().Format(time.RFC3339), Entries: entries}, "", "  ")
 		if err != nil {
 			return err
 		}
 		c.W.Header().Set("Content-Type", "application/json; charset=utf-8")
-		c.W.Header().Set("Content-Disposition", `attachment; filename="watchlog-`+stamp+`.json"`)
+		c.W.Header().Set("Content-Disposition", `attachment; filename="relog-`+stamp+`.json"`)
 		_, err = c.W.Write(append(data, '\n'))
 		return err
 	}
@@ -252,7 +252,7 @@ func (c *Ctx) importLibrary() error {
 			}
 		}
 		if err != nil {
-			return fail(http.StatusBadRequest, "That file is not a Watchlog JSON export.")
+			return fail(http.StatusBadRequest, "That file is not a Relog JSON export.")
 		}
 		for i, e := range list {
 			if e.Title.Title == "" {

@@ -19,3 +19,7 @@ watchlog.exe
 *.log
 .DS_Store
 Thumbs.db
+
+web/node_modules/
+relog
+relog.exe

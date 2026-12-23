@@ -4,5 +4,7 @@ package frontend
 
 import "embed"
 
-//go:embed index.html sw.js css js
+// dist is the React app built by Vite (cd web && pnpm build). "all:" keeps files that start with _ or .
+//
+//go:embed all:dist
 var Files embed.FS

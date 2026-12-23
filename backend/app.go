@@ -6,6 +6,8 @@ import (
 	"net/http"
 	"net/url"
 	"os"
+	"path"
+	"strings"
 	"time"
 
 	"watchlog/frontend"
@@ -25,7 +27,10 @@ type App struct {
 
 // Open prepares everything the server needs. Close it when the server stops.
 func Open(cfg *Config) (*App, error) {
-	var files fs.FS = frontend.Files
+	files, err := fs.Sub(frontend.Files, "dist")
+	if err != nil {
+		return nil, err
+	}
 	if cfg.FrontendDir != "" {
 		if _, err := os.Stat(cfg.FrontendDir + "/index.html"); err != nil {
 			return nil, fmt.Errorf("cannot find the frontend in %q", cfg.FrontendDir)
@@ -109,9 +114,26 @@ func (a *App) Handler() http.Handler {
 	mux.HandleFunc("/api/", func(w http.ResponseWriter, r *http.Request) {
 		(&Ctx{W: w, R: r, App: a}).JSON(http.StatusNotFound, map[string]string{"error": "There is no such API address."})
 	})
+	// Everything else is the React app. A real file (script, style, image) is sent as it is. Any other address
+	// without a file extension, such as /library or /u/sam, gets index.html so React Router can draw that screen.
 	files := http.FileServer(http.FS(a.files))
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Cache-Control", "no-cache")
+		p := strings.TrimPrefix(path.Clean("/"+r.URL.Path), "/")
+		if p == "" {
+			p = "index.html"
+		}
+		if info, err := fs.Stat(a.files, p); err != nil || info.IsDir() {
+			if path.Ext(p) != "" {
+				http.NotFound(w, r)
+				return
+			}
+			r.URL.Path = "/"
+		}
+		if strings.HasPrefix(p, "assets/") { // file names carry a hash, so they never change
+			w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
+		} else {
+			w.Header().Set("Cache-Control", "no-cache")
+		}
 		files.ServeHTTP(w, r)
 	})
 

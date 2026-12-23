@@ -1,4 +1,4 @@
-// Watchlog: a personal library of the movies, series and anime you have watched, with details from TMDB and
+// Relog: a personal library of the movies, series and anime you have watched, with details from TMDB and
 // AniList, statistics, and friends. Standard library only.
 //
 // On a computer: go run ./cmd/api
@@ -74,7 +74,7 @@ func main() {
 		die(err)
 	case <-time.After(300 * time.Millisecond):
 	}
-	fmt.Println("Watchlog is running at", link)
+	fmt.Println("Relog is running at", link)
 	if cfg.RedisURL != "" {
 		fmt.Println("Data is stored in Redis.")
 	} else {
@@ -108,7 +108,7 @@ func dieOrExplain(err error, hosted bool) {
 	if !hosted {
 		die(err)
 	}
-	msg := "Watchlog could not start: " + err.Error() + "\n"
+	msg := "Relog could not start: " + err.Error() + "\n"
 	fmt.Fprint(os.Stderr, msg)
 	port := os.Getenv("PORT")
 	if port == "" {

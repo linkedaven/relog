@@ -1,11 +1,12 @@
-# Watchlog
+# Relog
 
-Keep a record of every movie, series and anime you have finished. Search a title and Watchlog fetches its details
+Keep a record of every movie, series and anime you have finished. Search a title and Relog fetches its details
 (synopsis, cast, genres, runtime, official website, where to watch) from TMDB and AniList. You add your own rating,
 notes and dates, and it turns the list into statistics, a timeline and recommendations. Friends can compare taste.
 
-The **backend is Go, standard library only** (nothing to download). The **frontend is plain HTML, CSS and JavaScript**
-in separate files, with no framework and no build step; it is built into the program, so the whole app is one file.
+The **backend is Go, standard library only** (nothing to download). The **frontend is a React app** (Vite, TypeScript,
+Tailwind) in `web/`. It is built once into `frontend/dist`, and that folder is compiled into the Go program, so what you run is still
+one file and you only need Node when you change the frontend. `frontend/dist` is committed so `go run ./cmd/api` works straight away.
 Data is kept in a JSON file on your computer, or in Redis when you host it on Vercel.
 
 ![Screenshot](assets/screenshot.png)
@@ -21,7 +22,7 @@ go run ./cmd/api
 ```
 
 Your browser opens at http://127.0.0.1:8080. Create an account on the first screen. Press Ctrl+C in the terminal to
-stop. To build a single program instead, run `go build -o watchlog ./cmd/api` and start `watchlog` (`watchlog.exe`
+stop. To build a single program instead, run `go build -o relog ./cmd/api` and start `relog` (`relog.exe`
 on Windows).
 
 Options: `-port 9000` uses another port, `-no-browser` does not open the browser, `-config path` reads another
@@ -197,11 +198,13 @@ cookie. A problem gets a 4xx or 5xx status and `{"error": "a message for the use
 │   ├── importexport.go  JSON and CSV
 │   └── util.go
 ├── frontend/
-│   ├── embed.go         builds the page files into the program
-│   ├── index.html
-│   ├── sw.js            offline support
-│   ├── css/style.css
-│   └── js/              one file per screen, plus util, api, ui and app
+│   ├── embed.go         builds dist/ into the program
+│   └── dist/            the built React app (made by pnpm build, committed)
+├── web/                 the React app: landing page and every screen of the app
+│   ├── src/pages/       landing, login, library, search, stats, social, settings
+│   ├── src/components/  shell, details dialog, UI pieces, landing sections
+│   ├── src/lib/         api client, auth, theme, formatting
+│   └── public/          icons, posters, theme-init.js
 └── assets/screenshot.png
 ```
 
@@ -214,3 +217,15 @@ not endorsed or certified by TMDB.* Streaming availability is provided by JustWa
 ## License
 
 MIT, see [LICENSE](LICENSE).
+
+
+## Working on the frontend
+
+```
+go run ./cmd/api -no-browser     # the server, on :8080
+cd web && pnpm install && pnpm dev   # the app with live reload on :5173, /api is proxied to :8080
+pnpm build                       # writes frontend/dist; rebuild the Go program afterwards
+```
+
+The Go server sends `index.html` for any address without a file extension (`/library`, `/u/sam`), so React Router handles the screens.
+Addresses from the old app, such as `/#/stats`, are redirected to the matching page.
